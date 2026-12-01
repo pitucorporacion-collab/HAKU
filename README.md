@@ -1,35 +1,39 @@
 # HAKU
 
-HAKU es un proyecto de reproductor multimedia pensado para utilizarse en la pantalla original Chevrolet MyLink táctil de 7 pulgadas de una Chevrolet Spin 2024.
+HAKU prepara un pendrive de películas y música para el reproductor USB nativo de la pantalla Chevrolet MyLink de 7 pulgadas de una Spin 2024.
 
-## Objetivo del proyecto
+## Objetivo
+- Usar un pendrive, sin depender del teléfono ni de Android Auto/CarPlay.
+- Aprovechar la pantalla original del vehículo.
+- Mantener la interfaz y organización en español.
 
-- Utilizar un pendrive como fuente de videos y música.
-- No depender de un teléfono, Android Auto ni Apple CarPlay.
-- Priorizar el uso de la pantalla original del vehículo.
-- Mantener una interfaz sencilla, rápida y en español.
-- Investigar primero qué integraciones admite la unidad MyLink concreta antes de elegir hardware o desarrollar una interfaz que no pueda ejecutarse en ella.
+## Límite técnico
+El USB de MyLink lee archivos multimedia; no ejecuta programas externos. Copiar HAKU al pendrive no instala una aplicación ni reemplaza el menú de MyLink. Una interfaz propia requiere demostrar una entrada de video o integración compatible con esta unidad. HAKU no modifica firmware, señales del vehículo ni sistemas de seguridad, y no anula el bloqueo de video durante la marcha. Las pruebas se realizan con el vehículo estacionado.
 
-## Estado actual
+## Perfil de video
+El manual de la unidad indica MP4/H.264 y restricciones inferiores a 1280x720 y menos de 30 FPS. La herramienta usa un perfil conservador: MP4, H.264, 960x540, 25 FPS y AAC. La reproducción final debe probarse físicamente.
 
-**Fase 0 — compatibilidad de MyLink.**
+## HAKU Media Prep
+Crea en el pendrive: HAKU/VIDEOS, HAKU/MUSICA, HAKU/CONFIG e INFORME.txt. No formatea ni borra el pendrive y evita sobrescribir nombres repetidos.
 
-El repositorio comienza con documentación y una investigación técnica. Todavía no hay una aplicación instalada en MyLink ni está demostrada la posibilidad de ejecutar una interfaz de terceros en esa unidad.
+### Requisitos
+- Python 3.10+
+- FFmpeg y FFprobe disponibles en PATH
 
-El puerto USB de MyLink está destinado a dispositivos y archivos multimedia compatibles; no debe suponerse que permite ejecutar programas externos. La reproducción de video también puede estar sujeta a restricciones de seguridad del vehículo.
+### Uso en Windows
+```powershell
+python haku_prep.py --source "C:\\MisVideos" --usb "E:\\"
+```
 
-## Decisiones técnicas pendientes
+### Uso en Linux/macOS
+```bash
+python3 haku_prep.py --source "$HOME/Videos" --usb "/media/usuario/PENDRIVE"
+```
 
-1. Identificar la versión exacta de la unidad MyLink (modelo, generación y versión de software).
-2. Confirmar qué formatos de video y audio reproduce desde USB.
-3. Determinar si existe una interfaz de video externa compatible con esa unidad.
-4. Determinar si admite alguna plataforma de aplicaciones o proyección que permita una experiencia HAKU sin teléfono.
-5. Elegir una arquitectura únicamente después de verificar la compatibilidad.
+## Próximos hitos
+1. Probar un MP4 de referencia en MyLink, con el vehículo estacionado.
+2. Identificar el modelo y versión exactos de la unidad.
+3. Verificar si existe una interfaz de video externa compatible.
+4. Solo si se demuestra una ruta de entrada, diseñar una interfaz HAKU personalizada.
 
-## Principio de seguridad
-
-HAKU no modificará ni anulará los sistemas de seguridad del vehículo ni intentará habilitar video para el conductor durante la marcha. Las pruebas de reproducción se realizarán con el vehículo estacionado.
-
-## Próximo hito
-
-Crear una prueba de compatibilidad reproducible con archivos multimedia de prueba y documentar el comportamiento de MyLink. No se comprará hardware adicional hasta tener una ruta de conexión demostrada.
+No se comprará hardware hasta verificar la conexión con la pantalla original.
