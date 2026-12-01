@@ -64,16 +64,20 @@ def prepare(source: Path, usb: Path) -> int:
             report.append(f"ERROR VIDEO: {item.name} — {lines[-1] if lines else 'falló FFmpeg'}")
             print("  Falló la conversión; consultá INFORME.txt.")
     for i, item in enumerate(music, 1):
-        destination = unique_path(music_dir, item.name)
+        destination = unique_path(music_dir, item.stem + ".mp3")
         print(f"[MÚSICA {i}/{len(music)}] {item.name}")
-        try:
-            shutil.copy2(item, destination)
+        result = run(["ffmpeg", "-nostdin", "-y", "-i", str(item), "-vn",
+                      "-c:a", "libmp3lame", "-b:a", "192k", str(destination)])
+        if result.returncode == 0 and destination.exists() and destination.stat().st_size:
             report.append(f"OK MÚSICA: {item.name} -> {destination.name}")
-        except OSError as exc:
+        else:
             errors += 1
-            report.append(f"ERROR MÚSICA: {item.name} — {exc}")
+            destination.unlink(missing_ok=True)
+            lines = result.stderr.strip().splitlines()
+            report.append(f"ERROR MÚSICA: {item.name} — {lines[-1] if lines else 'falló FFmpeg'}")
     report.extend(["", f"Errores: {errors}",
                    "Video: MP4 / H.264 / 960x540 / 25 FPS / AAC",
+                   "Música: MP3 / 192 kbps",
                    "Probar compatibilidad en MyLink con el vehículo estacionado."])
     (root / "INFORME.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
     print(f"\nPendrive preparado: {root}\nErrores: {errors}")
