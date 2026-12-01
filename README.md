@@ -37,3 +37,10 @@ python3 haku_prep.py --source "$HOME/Videos" --usb "/media/usuario/PENDRIVE"
 4. Solo si se demuestra una ruta de entrada, diseñar una interfaz HAKU personalizada.
 
 No se comprará hardware hasta verificar la conexión con la pantalla original.
+
+
+## Aplicación Android Auto (prototipo)
+
+El proyecto inicial para Android está en [android/](android/). La versión 0.1.0 permite probar si Android Auto reconoce el servicio HAKU y muestra una pantalla informativa. Todavía no es un navegador funcional ni genera un APK verificado. No simula mapas, no reproduce video en Android Auto y no modifica bloqueos o señales del vehículo.
+
+Consulta [android/README.md](android/README.md) para abrirlo en Android Studio y conocer los pasos de prueba.
