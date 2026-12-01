@@ -1,6 +1,13 @@
 # HAKU para Android Auto — prototipo 0.1.0
 
-Este módulo es una prueba inicial de integración legítima con Android Auto para la Chevrolet Spin 2024.
+Este módulo es una prueba inicial de integración legítima con Android Auto para la Chevrolet Spin 2024 y un teléfono Samsung.
+
+## Estado actual
+
+- La app Android HAKU y el servicio Android for Cars están creados.
+- La pantalla de Android Auto es informativa: sirve para comprobar detección y conexión.
+- El workflow de GitHub Actions compila una APK de depuración y la publica como artefacto cuando termina correctamente.
+- **Todavía no se ha verificado una compilación ni una prueba física en la Spin.** No considerar la APK funcional hasta que el workflow finalice en verde y se pruebe estacionado.
 
 ## Qué hace esta versión
 
@@ -11,14 +18,26 @@ Este módulo es una prueba inicial de integración legítima con Android Auto pa
 ## Qué todavía NO hace
 
 - No dibuja mapas ni calcula rutas.
-- No reproduce películas.
+- No reproduce películas en la pantalla del vehículo.
 - No convierte video en mapas ni suplanta otra aplicación.
 - No altera firmware, cableado, señales de velocidad, freno o bloqueo de video.
-- No es una versión aprobada para Google Play ni se garantiza que MyLink la muestre sin habilitar el modo de desarrollador de Android Auto.
+- No está aprobada para Google Play ni se garantiza que MyLink la muestre.
 
-La categoría de navegación se declara para desarrollar el prototipo de integración. Para convertirse en una aplicación de navegación publicable deberá implementar navegación real, cumplir las políticas de calidad de Google y superar sus pruebas.
+Android Auto proyectado aplica restricciones por categoría y plantillas. Una app de navegación debe ofrecer navegación real; declarar esa categoría no habilita una superficie de video ni elimina las restricciones de reproducción.
 
-## Abrir y compilar
+## Compilar la APK desde GitHub
+
+1. Abrir la pestaña **Actions** del repositorio.
+2. Seleccionar **Build HAKU Android Auto prototype**.
+3. Ejecutar **Run workflow** sobre la rama `main` si todavía no hay una ejecución automática.
+4. Esperar a que el trabajo **build-debug-apk** termine correctamente.
+5. En la ejecución, descargar el artefacto **HAKU-AndroidAuto-debug**.
+6. Extraer el ZIP e instalar `app-debug.apk` en el Samsung. Android puede pedir autorización para instalar desde esa fuente.
+7. Probar la conexión con el vehículo únicamente estacionado.
+
+Workflow: https://github.com/pitucorporacion-collab/HAKU/actions/workflows/android-auto-prototype.yml
+
+## Abrir y compilar localmente
 
 1. Abrir la carpeta `android/` con Android Studio.
 2. Esperar la sincronización de Gradle.
@@ -26,7 +45,7 @@ La categoría de navegación se declara para desarrollar el prototipo de integra
 4. Instalar el APK en un teléfono Android compatible.
 5. Probar primero en Android Auto Desktop Head Unit (DHU) o en un entorno estacionario.
 
-Requisitos orientativos: Android Studio reciente, JDK 17 y SDK Android 36.
+Requisitos: JDK 17, Gradle 8.13 y Android SDK 36.
 
 ## Seguridad antes de distribuir
 
