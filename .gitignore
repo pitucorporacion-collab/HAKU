@@ -7,3 +7,5 @@ data/
 dist/
 build/
 *.spec
+
+config/receiver.json
