@@ -1,6 +1,9 @@
+.venv/
 __pycache__/
 *.py[cod]
-.venv/
-venv/
-.DS_Store
-Thumbs.db
+.env
+config/emitter.json
+data/
+dist/
+build/
+*.spec
