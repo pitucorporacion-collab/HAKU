@@ -19,9 +19,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
       - name: Build receiver
-        run: pyinstaller --noconfirm --clean --onefile --console --name VISION-LINK-Receptor --collect-all uvicorn --collect-all fastapi receiver/main.py
+        run: pyinstaller --noconfirm --clean --onefile --console --name VISION-LINK-Receptor --collect-all uvicorn --collect-all fastapi build_receiver.py
       - name: Build emitter
-        run: pyinstaller --noconfirm --clean --onefile --console --name VISION-LINK-Emisor --collect-all pynput emitter/main.py
+        run: pyinstaller --noconfirm --clean --onefile --console --name VISION-LINK-Emisor --collect-all pynput build_emitter.py
       - name: Prepare portable ZIPs
         shell: pwsh
         run: |

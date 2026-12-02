@@ -1,23 +1,55 @@
-# VISION LINK - Portable para Windows
+# VISION LINK
 
-Dos programas independientes compilados como EXE. El usuario final no necesita instalar Python.
+Aplicación Windows de dos equipos para captura visual y análisis asistido.
 
-## Obtener los programas
+## Arquitectura
 
-Abre GitHub Actions, entra en el workflow Build VISION LINK portable apps, abre la última ejecución exitosa y descarga el artifact VISION-LINK-Portable-Windows. Dentro están los ZIP separados para Receptor y Emisor.
+- **PC 1 / Emisor:** detecta el gesto de mouse, captura el monitor principal y envía JPEG por la LAN.
+- **PC 2 / Receptor:** recibe la imagen en un endpoint autenticado y la guarda en `data/inbox/`.
+- **Siguiente etapa:** análisis de preguntas con Gemini en PC 2; después, integración controlada con una aplicación autorizada.
 
-## PC 2 - Receptor
+> Esta primera versión implementa y prueba la transmisión de imágenes. Todavía no hace clic ni ejecuta acciones basadas en respuestas de IA.
 
-1. Extrae VISION-LINK-Receptor-Portable.zip.
-2. Edita config/receiver.json y cambia token por una clave privada de al menos 32 caracteres.
-3. Ejecuta VISION-LINK-Receptor.exe y permite el acceso en Firewall solo para redes privadas.
-4. Las capturas se guardan en data/inbox, junto al programa.
+## Requisitos
 
-## PC 1 - Emisor
+Windows 10/11, Python 3.11 o superior y ambas PC en la misma red privada Wi-Fi/Ethernet.
 
-1. Extrae VISION-LINK-Emisor-Portable.zip.
-2. Edita config/emitter.json: coloca la IPv4 de PC 2 en receiver_url y pega exactamente el mismo token.
-3. Ejecuta VISION-LINK-Emisor.exe.
-4. Mantén clic izquierdo y pulsa la rueda central para capturar y enviar.
+## Instalar en PC 2 (receptor)
 
-Ambas PC deben estar en la misma red privada. No expongas el puerto 8765 a Internet. HTTP no cifra las imágenes. Esta versión transmite y guarda capturas; Gemini y automatización se incorporarán después.
+1. Clonar o descargar este repositorio.
+2. En PowerShell, dentro de la carpeta:
+   ```powershell
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   Copy-Item .env.example .env
+   ```
+3. Abrir `.env` y reemplazar `VISION_LINK_TOKEN` por una clave aleatoria larga (mínimo 32 caracteres).
+4. Iniciar: `python -m receiver.main`
+5. Ejecutar `ipconfig` y anotar la IPv4 del adaptador Wi-Fi/Ethernet activo.
+6. Permitir Python o TCP 8765 en el Firewall de Windows **solo para redes privadas**.
+
+Comprobar desde PC 2: abrir `http://127.0.0.1:8765/health`.
+
+## Instalar en PC 1 (emisor)
+
+1. Descargar/clonar el repositorio y crear el entorno virtual como arriba.
+2. Instalar dependencias: `pip install -r requirements.txt`.
+3. Copiar `config/emitter.example.json` como `config/emitter.json`.
+4. Editar `config/emitter.json`: poner la IP LAN de PC 2 en `receiver_url`.
+5. Crear un `.env` local con el mismo `VISION_LINK_TOKEN` configurado en PC 2.
+6. Iniciar: `python -m emitter.main`.
+
+## Gesto de captura
+
+Mantener presionado el botón izquierdo y, sin soltarlo, presionar el botón central (ruedita). El programa captura el monitor principal y lo transmite.
+
+Prueba manual opcional desde PC 1: `python -m emitter.send_test`.
+
+## Seguridad y privacidad
+
+- Usar únicamente en una red privada de confianza.
+- No abrir ni redirigir el puerto 8765 desde Internet.
+- El token protege el endpoint, pero HTTP no cifra el contenido. Para redes no confiables debe añadirse TLS/VPN.
+- Evitar capturar contraseñas, conversaciones privadas, datos financieros o información sensible.
+- La IA no debe ejecutar código arbitrario ni decidir acciones fuera de una lista explícita y validada.
