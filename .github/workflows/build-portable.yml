@@ -1,0 +1,43 @@
+name: Build VISION LINK portable apps
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['emitter/**','receiver/**','shared/**','config/**','requirements.txt','.github/workflows/build-portable.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Build receiver
+        run: pyinstaller --noconfirm --clean --onefile --console --name VISION-LINK-Receptor --collect-all uvicorn --collect-all fastapi receiver/main.py
+      - name: Build emitter
+        run: pyinstaller --noconfirm --clean --onefile --console --name VISION-LINK-Emisor --collect-all pynput emitter/main.py
+      - name: Prepare portable ZIPs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path portable/Receptor/config, portable/Emisor/config | Out-Null
+          Copy-Item dist/VISION-LINK-Receptor.exe portable/Receptor/
+          Copy-Item config/receiver.example.json portable/Receptor/config/receiver.json
+          Copy-Item dist/VISION-LINK-Emisor.exe portable/Emisor/
+          Copy-Item config/emitter.example.json portable/Emisor/config/emitter.json
+          'Edit config/receiver.json; set a private token (32+ chars). Run VISION-LINK-Receptor.exe. Captures go to data/inbox.' | Set-Content portable/Receptor/LEEME.txt
+          'Edit config/emitter.json: set receiver_url to PC 2 IP and use the same token as receiver. Run VISION-LINK-Emisor.exe.' | Set-Content portable/Emisor/LEEME.txt
+          Compress-Archive -Path portable/Receptor/* -DestinationPath VISION-LINK-Receptor-Portable.zip
+          Compress-Archive -Path portable/Emisor/* -DestinationPath VISION-LINK-Emisor-Portable.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VISION-LINK-Portable-Windows
+          path: |
+            VISION-LINK-Receptor-Portable.zip
+            VISION-LINK-Emisor-Portable.zip
+          if-no-files-found: error
