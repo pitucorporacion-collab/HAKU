@@ -21,19 +21,19 @@ jobs:
       - name: Build receiver
         run: pyinstaller --noconfirm --clean --onefile --console --name VISION-LINK-Receptor --collect-all uvicorn --collect-all fastapi build_receiver.py
       - name: Build emitter
-        run: pyinstaller --noconfirm --clean --onefile --console --name VISION-LINK-Emisor --collect-all pynput build_emitter.py
+        run: pyinstaller --noconfirm --clean --onefile --console --name Wallspixel --collect-all pynput build_emitter.py
       - name: Prepare portable ZIPs
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path portable/Receptor/config, portable/Emisor/config | Out-Null
           Copy-Item dist/VISION-LINK-Receptor.exe portable/Receptor/
           Copy-Item config/receiver.example.json portable/Receptor/config/receiver.json
-          Copy-Item dist/VISION-LINK-Emisor.exe portable/Emisor/
+          Copy-Item dist/Wallspixel.exe portable/Emisor/
           Copy-Item config/emitter.example.json portable/Emisor/config/emitter.json
           'Edit config/receiver.json; set a private token (32+ chars). Run VISION-LINK-Receptor.exe. Captures go to data/inbox.' | Set-Content portable/Receptor/LEEME.txt
-          'Edit config/emitter.json: set receiver_url to PC 2 IP and use the same token as receiver. Run VISION-LINK-Emisor.exe.' | Set-Content portable/Emisor/LEEME.txt
+          'Edit config/emitter.json: set receiver_url to PC 2 IP and use the same token as receiver. Run Wallspixel.exe.' | Set-Content portable/Emisor/LEEME.txt
           Compress-Archive -Path portable/Receptor/* -DestinationPath VISION-LINK-Receptor-Portable.zip
-          Compress-Archive -Path portable/Emisor/* -DestinationPath VISION-LINK-Emisor-Portable.zip
+          Compress-Archive -Path portable/Emisor/* -DestinationPath Wallspixel-Portable.zip
       - uses: actions/upload-artifact@v4
         with:
           name: VISION-LINK-Portable-Windows
