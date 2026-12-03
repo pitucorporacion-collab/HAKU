@@ -42,7 +42,7 @@ def receiver_settings() -> dict:
     return {
         "token": _validate_token(config.get("token")),
         "host": config.get("host", "0.0.0.0"),
-        "port": int(config.get("port", 8765)),
+        "port": int(config.get("port", 9000)),
         "max_image_mb": int(config.get("max_image_mb", 12)),
     }
 
