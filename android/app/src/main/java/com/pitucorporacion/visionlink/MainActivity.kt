@@ -55,7 +55,7 @@ class MainActivity : Activity() {
 
         urlInput = EditText(this).apply {
             hint = "ws://IP-DE-LA-PC:9000/watch"
-            singleLine = true
+            setSingleLine(true)
             setText(prefs.getString("url", ""))
         }
         root.addView(urlInput, matchWidth())
