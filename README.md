@@ -1,4 +1,4 @@
-# VISION LINK
+# VISION LINK / HAKU
 
 Aplicación Windows de dos equipos para captura visual y análisis asistido.
 
@@ -6,50 +6,45 @@ Aplicación Windows de dos equipos para captura visual y análisis asistido.
 
 - **PC 1 / Emisor:** detecta el gesto de mouse, captura el monitor principal y envía JPEG por la LAN.
 - **PC 2 / Receptor:** recibe la imagen en un endpoint autenticado y la guarda en `data/inbox/`.
-- **Siguiente etapa:** análisis de preguntas con Gemini en PC 2; después, integración controlada con una aplicación autorizada.
+- **HAKU-Agent:** en la PC receptora, envía cada captura nueva a Gemini API y guarda la respuesta en `data/results/`.
 
-> Esta primera versión implementa y prueba la transmisión de imágenes. Todavía no hace clic ni ejecuta acciones basadas en respuestas de IA.
+## Configuración Gemini
+
+Editar `config/gemini.json` en la PC receptora:
+- `api_key`: clave privada creada en Google AI Studio.
+- `model`: modelo Gemini habilitado para el proyecto.
+- `prompt`: instrucción para responder primero con A/B/C/D/E o VERDADERO/FALSO, luego punto y coma y explicación breve.
+
+No subir la API key a GitHub ni compartirla. El archivo real `config/gemini.json` es local y debe mantenerse privado.
+
+Cada imagen se procesa una vez. Si el receptor se reinicia, las capturas sin resultado se recuperan al iniciar. Las respuestas se guardan como archivos TXT con el mismo nombre base de la captura. Los errores se guardan en archivos `.error.txt`.
 
 ## Requisitos
 
 Windows 10/11, Python 3.11 o superior y ambas PC en la misma red privada Wi-Fi/Ethernet.
 
-## Instalar en PC 2 (receptor)
+## Instalar en PC receptora
 
-1. Clonar o descargar este repositorio.
-2. En PowerShell, dentro de la carpeta:
-   ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   Copy-Item .env.example .env
-   ```
-3. Abrir `.env` y reemplazar `VISION_LINK_TOKEN` por una clave aleatoria larga (mínimo 32 caracteres).
-4. Iniciar: `python -m receiver.main`
-5. Ejecutar `ipconfig` y anotar la IPv4 del adaptador Wi-Fi/Ethernet activo.
-6. Permitir Python o TCP 8765 en el Firewall de Windows **solo para redes privadas**.
+1. Extraer el ZIP completo.
+2. Configurar `config/receiver.json` con un token privado de al menos 32 caracteres, host `0.0.0.0` y puerto `9000`.
+3. Configurar `config/gemini.json` con tu API key privada.
+4. Ejecutar `VISION-LINK-Receptor.exe` y dejarlo abierto/minimizado.
+5. Capturas: `data/inbox/`. Respuestas: `data/results/`.
 
-Comprobar desde PC 2: abrir `http://127.0.0.1:8765/health`.
+## Instalar en PC emisora
 
-## Instalar en PC 1 (emisor)
-
-1. Descargar/clonar el repositorio y crear el entorno virtual como arriba.
-2. Instalar dependencias: `pip install -r requirements.txt`.
-3. Copiar `config/emitter.example.json` como `config/emitter.json`.
-4. Editar `config/emitter.json`: poner la IP LAN de PC 2 en `receiver_url`.
-5. Crear un `.env` local con el mismo `VISION_LINK_TOKEN` configurado en PC 2.
-6. Iniciar: `python -m emitter.main`.
+1. Extraer el ZIP completo.
+2. En `config/emitter.json`, configurar la URL del receptor y el mismo token privado.
+3. Ejecutar `Wallspixel.exe`.
 
 ## Gesto de captura
 
-Mantener presionado el botón izquierdo y, sin soltarlo, presionar el botón central (ruedita). El programa captura el monitor principal y lo transmite.
-
-Prueba manual opcional desde PC 1: `python -m emitter.send_test`.
+Mantener presionado el botón izquierdo y, sin soltarlo, presionar el botón central (ruedita).
 
 ## Seguridad y privacidad
 
 - Usar únicamente en una red privada de confianza.
-- No abrir ni redirigir el puerto 8765 desde Internet.
-- El token protege el endpoint, pero HTTP no cifra el contenido. Para redes no confiables debe añadirse TLS/VPN.
+- No abrir ni redirigir el puerto 9000 desde Internet.
+- La API key se almacena localmente en la PC receptora y no debe incluirse en el repositorio.
 - Evitar capturar contraseñas, conversaciones privadas, datos financieros o información sensible.
-- La IA no debe ejecutar código arbitrario ni decidir acciones fuera de una lista explícita y validada.
+- La IA no ejecuta acciones en la computadora; solamente analiza la imagen y guarda texto.
