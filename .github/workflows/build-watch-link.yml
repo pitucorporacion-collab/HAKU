@@ -1,0 +1,53 @@
+name: Build VISION LINK Watch receiver
+on:
+  push:
+    branches: [feature/watch-link]
+    paths:
+      - 'receiver/**'
+      - 'shared/**'
+      - 'config/**'
+      - 'requirements.txt'
+      - 'build_receiver.py'
+      - '.github/workflows/build-watch-link.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Build receiver
+        run: pyinstaller --noconfirm --clean --onefile --console --name VISION-LINK-Receptor --collect-all uvicorn --collect-all fastapi build_receiver.py
+      - name: Prepare portable ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path portable/Receptor/config | Out-Null
+          Copy-Item dist/VISION-LINK-Receptor.exe portable/Receptor/
+          Copy-Item config/receiver.example.json portable/Receptor/config/receiver.json
+          Copy-Item config/gemini.example.json portable/Receptor/config/gemini.json
+          @'
+          VISION-LINK RECEPTOR CON SOPORTE WATCH / ANDROID
+          1. Configurá config/receiver.json con tu token privado de al menos 32 caracteres.
+          2. Conservá host 0.0.0.0 y port 9000.
+          3. En config/gemini.json pegá tu API key privada. No la compartas ni la subas a GitHub.
+          4. Ejecutá VISION-LINK-Receptor.exe.
+          5. La aplicación del reloj/teléfono se conectará a ws://IP-DE-LA-PC:9000/watch.
+          6. La autenticación usa Authorization: Bearer seguido del token de receiver.json.
+          7. PC y dispositivo deben estar en la misma red local; permitir TCP 9000 en el firewall.
+          8. Capturas: data/inbox. Respuestas Gemini: data/results. Última respuesta para Watch: data/watch/latest.json.
+          No publiques el puerto en Internet.
+          '@ | Set-Content portable/Receptor/LEEME.txt
+          Compress-Archive -Path portable/Receptor/* -DestinationPath VISION-LINK-Receptor-Watch-Portable.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VISION-LINK-Receptor-Watch-Portable
+          path: VISION-LINK-Receptor-Watch-Portable.zip
+          if-no-files-found: error
