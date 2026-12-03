@@ -9,6 +9,7 @@ from pathlib import Path
 import requests
 
 from shared.config import ROOT
+from receiver.watch_link import publish_answer
 
 log = logging.getLogger("haku.gemini")
 INBOX = ROOT / "data" / "inbox"
@@ -99,6 +100,7 @@ def _process(filename: str):
         try:
             answer = _ask_gemini(image_path, api_key, model, prompt)
             result_path.write_text(answer + "\n", encoding="utf-8")
+            publish_answer(filename, answer)
             log.info("Respuesta Gemini guardada en: %s", result_path)
             log.info("Respuesta: %s", answer.replace("\n", " ")[:300])
             return
