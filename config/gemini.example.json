@@ -1,0 +1,5 @@
+{
+  "api_key": "PEGAR_TU_API_KEY_AQUI",
+  "model": "gemini-2.5-flash",
+  "prompt": "Analizá la imagen de un examen o pregunta. Respondé en una sola línea: primero la opción correcta A, B, C, D o E, o VERDADERO o FALSO; después un punto y coma y una explicación breve. No agregues texto adicional. Si no se puede leer con claridad, respondé: NO legible; No se puede leer la pregunta con claridad."
+}
