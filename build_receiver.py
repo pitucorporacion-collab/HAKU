@@ -29,6 +29,7 @@ def main():
         logging.info("Iniciando VISION-LINK-Receptor...")
         logging.info("Escuchando en http://%s:%s", host, port)
         logging.info("Health check: http://127.0.0.1:%s/health", port)
+        logging.info("Canal Watch/Android: ws://IP-DE-ESTA-PC:%s/watch (Bearer token de receiver.json)", port)
         logging.info("Las capturas se guardan en: %s", ROOT / "data" / "inbox")
         uvicorn.run(app, host=host, port=port, log_level="info")
     except KeyboardInterrupt:
