@@ -3,9 +3,9 @@ __pycache__/
 *.py[cod]
 .env
 config/emitter.json
+config/receiver.json
+config/gemini.json
 data/
 dist/
 build/
 *.spec
-
-config/receiver.json
