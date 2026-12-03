@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['emitter/**','receiver/**','shared/**','config/**','requirements.txt','.github/workflows/build-portable.yml']
+    paths: ['emitter/**','receiver/**','shared/**','config/**','requirements.txt','build_receiver.py','.github/workflows/build-portable.yml']
 permissions:
   contents: read
 jobs:
@@ -30,8 +30,22 @@ jobs:
           Copy-Item config/receiver.example.json portable/Receptor/config/receiver.json
           Copy-Item dist/Wallspixel.exe portable/Emisor/
           Copy-Item config/emitter.example.json portable/Emisor/config/emitter.json
-          'Edit config/receiver.json; set a private token (32+ chars). Run VISION-LINK-Receptor.exe. Captures go to data/inbox.' | Set-Content portable/Receptor/LEEME.txt
-          'Edit config/emitter.json: set receiver_url to PC 2 IP and use the same token as receiver. Run Wallspixel.exe.' | Set-Content portable/Emisor/LEEME.txt
+          @'
+          PC RECEPTORA: 10.3.11.99
+          1. En config/receiver.json, reemplazá el token de ejemplo por uno privado de 32 caracteres o más.
+          2. Conservá host 0.0.0.0 y port 8765.
+          3. Ejecutá VISION-LINK-Receptor.exe y dejalo abierto/minimizado.
+          4. Permití conexiones TCP entrantes al puerto 8765 en el Firewall de Windows, solo para redes privadas.
+          5. Las capturas recibidas se guardan en data/inbox.
+          El emisor debe usar exactamente el mismo token.
+          '@ | Set-Content portable/Receptor/LEEME.txt
+          @'
+          PC EMISORA: 10.3.12.68
+          En config/emitter.json, receiver_url ya está configurado como http://10.3.11.99:8765.
+          Reemplazá el token de ejemplo por el mismo token privado configurado en el receptor.
+          Ejecutá Wallspixel.exe y dejalo abierto mientras quieras enviar capturas.
+          Gesto: mantener clic izquierdo y presionar la rueda central del mouse.
+          '@ | Set-Content portable/Emisor/LEEME.txt
           Compress-Archive -Path portable/Receptor/* -DestinationPath VISION-LINK-Receptor-Portable.zip
           Compress-Archive -Path portable/Emisor/* -DestinationPath Wallspixel-Portable.zip
       - uses: actions/upload-artifact@v4
