@@ -23,7 +23,9 @@ Cada imagen se procesa una vez. Si el receptor se reinicia, las capturas sin res
 
 El receptor también expone un canal WebSocket autenticado para aplicaciones Watch y Android:
 
-- URL local: `ws://IP-DE-LA-PC:9000/watch` (reemplazar por la IP LAN real de la PC receptora).
+- Capturas del emisor: `http://IP-DE-LA-PC:9000/capture` (el emisor configura la base `http://IP-DE-LA-PC:9000`; el cliente agrega `/capture`).
+- URL del reloj/Android: `ws://IP-DE-LA-PC:9000/watch`.
+- Ambos servicios (HTTP para capturas y WebSocket para Watch/Android) comparten el puerto `9000` del mismo receptor.
 - Autenticación: encabezado `Authorization: Bearer TOKEN`, usando el mismo token privado de `config/receiver.json`.
 - Al conectarse, el dispositivo recibe la última respuesta guardada; las respuestas nuevas se transmiten en tiempo real.
 - El último mensaje queda guardado en `data/watch/latest.json` para permitir recuperar la conexión.
