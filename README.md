@@ -19,6 +19,19 @@ No subir la API key a GitHub ni compartirla. El archivo real `config/gemini.json
 
 Cada imagen se procesa una vez. Si el receptor se reinicia, las capturas sin resultado se recuperan al iniciar. Las respuestas se guardan como archivos TXT con el mismo nombre base de la captura. Los errores se guardan en archivos `.error.txt`.
 
+## Conexión con Galaxy Watch / Android
+
+El receptor también expone un canal WebSocket autenticado para aplicaciones Watch y Android:
+
+- URL local: `ws://IP-DE-LA-PC:9000/watch` (reemplazar por la IP LAN real de la PC receptora).
+- Autenticación: encabezado `Authorization: Bearer TOKEN`, usando el mismo token privado de `config/receiver.json`.
+- Al conectarse, el dispositivo recibe la última respuesta guardada; las respuestas nuevas se transmiten en tiempo real.
+- El último mensaje queda guardado en `data/watch/latest.json` para permitir recuperar la conexión.
+- El reloj/teléfono y la PC deben estar en la misma red local y el firewall debe permitir TCP 9000.
+- No abrir ni redirigir este puerto a Internet.
+
+Formato JSON enviado: `type`, `id`, `filename`, `answer` y `created_at`.
+
 ## Requisitos
 
 Windows 10/11, Python 3.11 o superior y ambas PC en la misma red privada Wi-Fi/Ethernet.
