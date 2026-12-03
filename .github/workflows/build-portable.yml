@@ -39,5 +39,5 @@ jobs:
           name: VISION-LINK-Portable-Windows
           path: |
             VISION-LINK-Receptor-Portable.zip
-            VISION-LINK-Emisor-Portable.zip
+            Wallspixel-Portable.zip
           if-no-files-found: error
