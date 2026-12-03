@@ -62,7 +62,7 @@ class MainActivity : Activity() {
 
         tokenInput = EditText(this).apply {
             hint = "Token privado del receptor"
-            singleLine = true
+            setSingleLine(true)
             inputType = 0x00000081
             setText(prefs.getString("token", ""))
         }
