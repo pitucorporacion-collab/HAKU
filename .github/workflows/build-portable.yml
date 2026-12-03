@@ -28,16 +28,18 @@ jobs:
           New-Item -ItemType Directory -Force -Path portable/Receptor/config, portable/Emisor/config | Out-Null
           Copy-Item dist/VISION-LINK-Receptor.exe portable/Receptor/
           Copy-Item config/receiver.example.json portable/Receptor/config/receiver.json
+          Copy-Item config/gemini.example.json portable/Receptor/config/gemini.json
           Copy-Item dist/Wallspixel.exe portable/Emisor/
           Copy-Item config/emitter.example.json portable/Emisor/config/emitter.json
           @'
           PC RECEPTORA: 10.3.11.99
           1. En config/receiver.json, reemplazá el token de ejemplo por uno privado de 32 caracteres o más.
           2. Conservá host 0.0.0.0 y port 9000.
-          3. Ejecutá VISION-LINK-Receptor.exe y dejalo abierto/minimizado.
-          4. El puerto 9000 fue probado desde la PC emisora. Si una política de red cambia, puede requerirse autorización de IT.
-          5. Las capturas recibidas se guardan en data/inbox.
-          El emisor debe usar exactamente el mismo token.
+          3. En config/gemini.json, pegá tu API key privada de Google AI Studio. No la subas a GitHub.
+          4. Ejecutá VISION-LINK-Receptor.exe y dejalo abierto/minimizado.
+          5. Las capturas recibidas se guardan en data/inbox y las respuestas Gemini en data/results.
+          6. Si una política de red cambia, puede requerirse autorización de IT.
+          El emisor debe usar exactamente el mismo token del receptor.
           '@ | Set-Content portable/Receptor/LEEME.txt
           @'
           PC EMISORA: 10.3.12.68
