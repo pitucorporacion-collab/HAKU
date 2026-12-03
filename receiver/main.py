@@ -2,16 +2,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 import secrets
 import logging
+import asyncio
 
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 import uvicorn
 
 from shared.config import ROOT, receiver_settings
 from receiver.gemini_agent import start_gemini_worker, enqueue_capture
+from receiver.watch_link import configure_event_loop, connect_client, disconnect_client
 
 settings = receiver_settings()
-app = FastAPI(title="VISION LINK Receiver", version="0.2.0")
+app = FastAPI(title="VISION LINK Receiver", version="0.3.0")
 inbox = ROOT / "data" / "inbox"
 inbox.mkdir(parents=True, exist_ok=True)
 max_bytes = settings["max_image_mb"] * 1024 * 1024
@@ -25,13 +27,35 @@ def authorize(authorization: str | None) -> None:
 
 
 @app.on_event("startup")
-def startup_event():
+async def startup_event():
+    configure_event_loop(asyncio.get_running_loop())
     start_gemini_worker()
 
 
 @app.get("/health")
 def health():
-    return {"status": "online", "service": "VISION LINK Receiver", "version": "0.2.0"}
+    return {"status": "online", "service": "VISION LINK Receiver", "version": "0.3.0"}
+
+
+@app.websocket("/watch")
+async def watch_endpoint(websocket: WebSocket):
+    authorization = websocket.headers.get("authorization")
+    expected = "Bearer " + settings["token"]
+    if not authorization or not secrets.compare_digest(authorization, expected):
+        await websocket.close(code=4401, reason="Unauthorized")
+        return
+
+    await websocket.accept()
+    await connect_client(websocket)
+    log.info("Dispositivo Watch/Android conectado")
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        pass
+    finally:
+        await disconnect_client(websocket)
+        log.info("Dispositivo Watch/Android desconectado")
 
 
 @app.post("/capture")
