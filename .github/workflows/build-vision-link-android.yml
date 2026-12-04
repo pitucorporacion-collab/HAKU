@@ -1,4 +1,5 @@
 name: Build VISION LINK Android APK
+# Rebuild trigger after restoring the phone-only version.
 on:
   push:
     branches: [feature/watch-link]
